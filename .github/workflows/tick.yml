@@ -1,0 +1,18 @@
+# Sprites sleep when idle and wake on any HTTP request. This pokes Uncle once an
+# hour (just after Blizzard refreshes auction data) so he never misses a market.
+name: hourly-tick
+on:
+  schedule:
+    - cron: "7 * * * *"
+  workflow_dispatch: {}
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wake the Sprite and run the market check
+        env:
+          SPRITE_URL: ${{ secrets.SPRITE_URL }}
+          TICK_KEY: ${{ secrets.TICK_KEY }}
+        run: |
+          curl -fsS -X POST -H "x-tick-key: ${TICK_KEY}" "${SPRITE_URL%/}/tick" --max-time 60

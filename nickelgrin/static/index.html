@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uncle Nickelgrin · Goblin Gold Advisor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1410; --panel: #171e18; --panel2: #1d261e; --line: #2c3a2d;
+    --ink: #e9e4d4; --muted: #9aa48f; --gold: #f2c14e; --gold2: #c8922a;
+    --green: #7bd88f; --red: #ff7a6b; --violet: #b69cff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: radial-gradient(1200px 600px at 10% -10%, #233024 0%, var(--bg) 60%); color: var(--ink);
+         font: 14px/1.5 Inter, system-ui, sans-serif; min-height: 100vh; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 20px 60px; }
+  header { display: flex; gap: 18px; align-items: center; }
+  .face { width: 84px; height: 84px; flex: none; }
+  h1 { font: 800 34px/1.05 Fraunces, serif; margin: 0; letter-spacing: -.5px; }
+  h1 span { color: var(--gold); }
+  .sub { color: var(--muted); margin-top: 4px; }
+  .badges { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .badge { font: 600 11px JetBrains Mono, monospace; padding: 4px 8px; border-radius: 999px; border: 1px solid var(--line);
+           color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+  .badge.on { color: var(--green); border-color: #2f5a39; }
+  .badge.demo { color: #1a1300; background: var(--gold); border-color: var(--gold); }
+  .banner { margin: 18px 0 0; padding: 10px 14px; border: 1px dashed var(--gold2); border-radius: 10px; color: var(--gold); display: none; }
+  .error { border-color: var(--red); color: var(--red); }
+  .rant { margin: 22px 0; display: flex; gap: 14px; }
+  .bubble { position: relative; background: var(--panel2); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px;
+            font: 500 16px/1.55 Inter, sans-serif; flex: 1; }
+  .bubble:before { content: ""; position: absolute; left: -9px; top: 22px; width: 16px; height: 16px; background: var(--panel2);
+                   border-left: 1px solid var(--line); border-bottom: 1px solid var(--line); transform: rotate(45deg); }
+  .bubble small { display: block; color: var(--muted); font-size: 12px; margin-top: 8px; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .kpi b { display: block; font: 600 24px JetBrains Mono, monospace; color: var(--gold); }
+  .kpi > span { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .6px; }
+  .grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; margin-top: 16px; align-items: start; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; min-width: 0; }
+  .card h2 { font: 600 18px Fraunces, serif; margin: 0 0 10px; display: flex; align-items: baseline; gap: 8px; }
+  .card h2 em { font: 400 12px Inter; color: var(--muted); font-style: normal; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; color: var(--muted); font-weight: 500; font-size: 11px; text-transform: uppercase; letter-spacing: .5px;
+       padding: 4px 6px; border-bottom: 1px solid var(--line); }
+  td { padding: 7px 6px; border-bottom: 1px solid #222c23; vertical-align: middle; }
+  td.n { font-family: JetBrains Mono, monospace; text-align: right; white-space: nowrap; }
+  .up { color: var(--green); } .down { color: var(--red); }
+  .empty { color: var(--muted); padding: 10px 0; font-style: italic; }
+  .chat { display: flex; flex-direction: column; gap: 8px; max-height: 340px; overflow: auto; margin-bottom: 10px; }
+  .msg { padding: 9px 12px; border-radius: 12px; max-width: 88%; white-space: pre-wrap; }
+  .msg.user { align-self: flex-end; background: #2a2340; border: 1px solid #3d3360; }
+  .msg.uncle { align-self: flex-start; background: var(--panel2); border: 1px solid var(--line); }
+  form { display: flex; gap: 8px; }
+  input { flex: 1; background: #0d120e; border: 1px solid var(--line); color: var(--ink); border-radius: 10px; padding: 10px 12px; font: inherit; }
+  button { background: var(--gold); color: #1a1300; border: 0; border-radius: 10px; padding: 0 16px; font: 600 14px Inter; cursor: pointer; }
+  button:disabled { opacity: .5; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .chip { font-size: 12px; padding: 4px 9px; border: 1px solid var(--line); border-radius: 999px; cursor: pointer; color: var(--muted); background: none; }
+  .chip:hover { color: var(--ink); border-color: var(--gold2); }
+  svg.spark { display: block; }
+  footer { margin-top: 28px; color: var(--muted); font-size: 12px; text-align: center; }
+  footer a { color: var(--muted); }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } .kpis { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <!-- an original goblin, drawn by hand -->
+    <svg class="face" viewBox="0 0 100 100" aria-hidden="true">
+      <path d="M8 40 L30 46 L26 56 Z M92 40 L70 46 L74 56 Z" fill="#6fae63" stroke="#2c4a28" stroke-width="2"/>
+      <ellipse cx="50" cy="56" rx="25" ry="28" fill="#7cc06f" stroke="#2c4a28" stroke-width="2.5"/>
+      <path d="M26 40 Q50 18 74 40 Q50 32 26 40Z" fill="#5a3d2b"/>
+      <circle cx="40" cy="50" r="7" fill="#fff8d6" stroke="#2c4a28" stroke-width="1.5"/>
+      <circle cx="60" cy="50" r="7" fill="none" stroke="#f2c14e" stroke-width="2.5"/>
+      <circle cx="60" cy="50" r="6" fill="#fff8d6"/>
+      <circle cx="41" cy="51" r="3" fill="#1b1b1b"/><circle cx="61" cy="51" r="3" fill="#1b1b1b"/>
+      <path d="M66 55 Q70 66 68 74" stroke="#f2c14e" stroke-width="1.2" fill="none"/>
+      <path d="M48 58 Q46 66 52 66" stroke="#2c4a28" stroke-width="2" fill="none"/>
+      <path d="M36 72 Q50 82 64 72" stroke="#2c4a28" stroke-width="2.5" fill="#3a1f18"/>
+      <rect x="46" y="72" width="5" height="5" fill="#f2c14e"/>
+    </svg>
+    <div>
+      <h1>Uncle <span>Nickelgrin</span></h1>
+      <div class="sub">Your weird goblin uncle who watches the Auction House every hour so you don't have to.</div>
+    </div>
+    <div class="badges" id="badges"></div>
+  </header>
+
+  <div class="banner" id="banner"></div>
+
+  <div class="rant">
+    <div class="bubble" id="rant">Uncle is counting his coins…</div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><span>Uncle's paper fortune</span><b id="k-eq">–</b></div>
+    <div class="kpi"><span>Since he started</span><b id="k-pnl">–</b></div>
+    <div class="kpi"><span>Hours of market memory</span><b id="k-snap">–</b></div>
+    <div class="kpi"><span>Last market check</span><b id="k-last">–</b></div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Dips <em>buy candidates · ≥25% under 7-day median</em></h2>
+      <div id="dips"></div>
+    </div>
+    <div class="card">
+      <h2>Ask Uncle <em>he only knows what the market told him</em></h2>
+      <div class="chips" id="chips"></div>
+      <div class="chat" id="chat"></div>
+      <form id="ask"><input id="q" placeholder="What should I flip tonight, Uncle?" autocomplete="off" maxlength="500"><button>Ask</button></form>
+    </div>
+    <div class="card">
+      <h2>Crafting margins <em id="char">your professions · after 5% AH cut</em></h2>
+      <div id="crafts"></div>
+    </div>
+    <div class="card">
+      <h2>Spikes <em>sell candidates · ≥35% over median</em></h2>
+      <div id="spikes"></div>
+    </div>
+    <div class="card">
+      <h2>Uncle's paper portfolio <em>virtual gold · buys dips, sells recoveries</em></h2>
+      <div id="equity"></div>
+      <div id="positions"></div>
+    </div>
+    <div class="card">
+      <h2>Ledger <em>every paper trade, remembered</em></h2>
+      <div id="ledger"></div>
+    </div>
+  </div>
+  <footer>Built for Fly.io Hacksgiving · runs on a Sprite · uses only Blizzard's official read-only APIs. No botting, no real-money trading. Uncle doesn't do jail time.</footer>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const g = (c) => { const v = c / 10000; return (Math.abs(v) >= 1000 ? v.toLocaleString(undefined,{maximumFractionDigits:0})
+  : Math.abs(v) >= 10 ? v.toFixed(1) : v.toFixed(2)) + "g"; };
+const pct = (x) => (x >= 0 ? "+" : "") + (x * 100).toFixed(0) + "%";
+const ago = (t) => { if (!t) return "never"; const s = Date.now()/1000 - t;
+  return s < 90 ? "just now" : s < 5400 ? Math.round(s/60) + "m ago" : s < 172800 ? Math.round(s/3600) + "h ago" : Math.round(s/86400) + "d ago"; };
+
+function spark(vals, w = 110, h = 28, color = "#f2c14e") {
+  if (!vals || vals.length < 2) return "";
+  const min = Math.min(...vals), max = Math.max(...vals), r = max - min || 1;
+  const pts = vals.map((v, i) => `${(i/(vals.length-1)*w).toFixed(1)},${(h - 2 - (v-min)/r*(h-4)).toFixed(1)}`).join(" ");
+  const last = pts.split(" ").pop().split(",");
+  return `<svg class="spark" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="1.5" opacity=".9"/><circle cx="${last[0]}" cy="${last[1]}" r="2.5" fill="${color}"/></svg>`;
+}
+
+function table(rows, cols, empty) {
+  if (!rows.length) return `<div class="empty">${empty}</div>`;
+  return `<table><tr>${cols.map(c => `<th style="${c.n?'text-align:right':''}">${c.h}</th>`).join("")}</tr>` +
+    rows.map(r => `<tr>${cols.map(c => `<td class="${c.n?'n':''}">${c.f(r)}</td>`).join("")}</tr>`).join("") + `</table>`;
+}
+
+function render(s) {
+  const b = [];
+  if (s.mode === "demo") b.push(`<span class="badge demo">Demo data</span>`);
+  if (s.mode === "live") b.push(`<span class="badge on">Live AH</span>`);
+  b.push(`<span class="badge ${s.on_sprite?'on':''}">${s.on_sprite ? "On a Sprite" : "Local"}</span>`);
+  b.push(`<span class="badge ${s.llm?'on':''}">LLM ${s.llm?'connected':'off'}</span>`);
+  b.push(`<span class="badge ${s.slack?'on':''}">Slack ${s.slack?'connected':'off'}</span>`);
+  $("badges").innerHTML = b.join("");
+
+  const ban = $("banner");
+  ban.className = "banner"; ban.style.display = "none";
+  if (s.mode === "demo") { ban.style.display = "block"; ban.textContent = "Demo mode: this is a simulated market with made-up items so you can see how Uncle works. Configure Blizzard API credentials for the real Auction House."; }
+  if (s.mode === "unconfigured") { ban.style.display = "block"; ban.textContent = "Uncle has no Blizzard API access yet. See the README to add a Battle.net connector."; }
+  if (s.last_error) { ban.style.display = "block"; ban.className = "banner error"; ban.textContent = "Last run failed: " + s.last_error; }
+
+  const rant = s.rants[s.rants.length - 1];
+  $("rant").innerHTML = rant ? `${esc(rant.text)}<small>${ago(rant.ts)} · hourly market rant</small>`
+    : "Uncle hasn't had his first look at the market yet. Give him an hour, kiddo.";
+
+  const eq = s.equity.length ? s.equity[s.equity.length - 1][1] : s.cash;
+  $("k-eq").textContent = g(eq);
+  const p = (eq - s.start) / s.start;
+  $("k-pnl").innerHTML = `<span class="${p>=0?'up':'down'}">${(p*100).toFixed(1)}%</span>`;
+  $("k-snap").textContent = s.snapshots;
+  $("k-last").textContent = ago(s.last_fetch);
+  if (s.character) $("char").textContent = `${s.character} · after 5% AH cut`;
+
+  const sigCols = (color) => [
+    { h: "Item", f: r => esc(r.name) },
+    { h: "Now", n: 1, f: r => g(r.price) },
+    { h: "vs week", n: 1, f: r => `<span class="${r.change<0?'down':'up'}">${pct(r.change)}</span>` },
+    { h: "7 days", f: r => spark(r.history, 110, 28, color) },
+    { h: "Listed", n: 1, f: r => r.quantity.toLocaleString() },
+  ];
+  $("dips").innerHTML = table(s.dips, sigCols("#7bd88f"), "No dips right now. Everyone's behaving. Suspicious.");
+  $("spikes").innerHTML = table(s.spikes, sigCols("#ff7a6b"), "No spikes. Nobody's trying to reset a market this hour.");
+  $("crafts").innerHTML = table(s.crafts, [
+    { h: "Recipe", f: r => `${esc(r.name)}<div style="color:var(--muted);font-size:12px">${esc(r.profession)}</div>` },
+    { h: "Cost", n: 1, f: r => g(r.cost) },
+    { h: "Sells", n: 1, f: r => g(r.revenue) },
+    { h: "Profit", n: 1, f: r => `<span class="${r.profit>=0?'up':'down'}">${g(r.profit)}</span>` },
+  ], "Set WOW_REALM and WOW_CHARACTER so Uncle can price your recipes.");
+
+  const eqv = s.equity.map(e => e[1]);
+  $("equity").innerHTML = eqv.length > 1 ? `<div style="margin-bottom:10px">${spark(eqv, 480, 70, "#b69cff").replace('class="spark"','class="spark" style="width:100%;height:70px" preserveAspectRatio="none"')}</div>` : "";
+  $("positions").innerHTML = table(s.positions, [
+    { h: "Holding", f: r => esc(r.name) },
+    { h: "Qty", n: 1, f: r => r.qty.toLocaleString() },
+    { h: "Paid", n: 1, f: r => g(r.cost) },
+    { h: "Worth", n: 1, f: r => `<span class="${r.value>=r.cost?'up':'down'}">${g(r.value)}</span>` },
+  ], `All cash (${g(s.cash)}). Waiting for someone to panic-sell.`);
+  $("ledger").innerHTML = table(s.ledger.slice(0, 12), [
+    { h: "When", f: r => `<span style="color:var(--muted)">${ago(r.ts)}</span>` },
+    { h: "", f: r => r.action === "buy" ? "🟢 buy" : "💰 sell" },
+    { h: "Item", f: r => `${r.qty}× ${esc(r.name)}` },
+    { h: "P&L", n: 1, f: r => r.action === "sell" ? `<span class="${r.pnl>=0?'up':'down'}">${g(r.pnl)}</span>` : `<span style="color:var(--muted)">${esc(r.note)}</span>` },
+  ], "No trades yet.");
+
+  $("chat").innerHTML = s.chat.length ? s.chat.map(m => `<div class="msg ${m.role}">${esc(m.text)}</div>`).join("")
+    : `<div class="msg uncle">Ask me anything about the market, kiddo. What to buy, what to craft, what to dump on some poor sap.</div>`;
+  $("chat").scrollTop = 1e9;
+}
+
+const chips = ["What's the best flip right now?", "What should I craft tonight?", "How's your portfolio doing?", "Tell me about the Great Copper Crash"];
+$("chips").innerHTML = chips.map(c => `<button class="chip" type="button">${c}</button>`).join("");
+$("chips").onclick = (e) => { if (e.target.classList.contains("chip")) { $("q").value = e.target.textContent; $("ask").requestSubmit(); } };
+
+$("ask").onsubmit = async (e) => {
+  e.preventDefault();
+  const q = $("q").value.trim(); if (!q) return;
+  const btn = e.target.querySelector("button"); btn.disabled = true;
+  $("chat").insertAdjacentHTML("beforeend", `<div class="msg user">${esc(q)}</div><div class="msg uncle" id="thinking">Uncle is squinting at the ledger…</div>`);
+  $("chat").scrollTop = 1e9; $("q").value = "";
+  try {
+    const r = await fetch("/api/ask", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ question: q }) });
+    const j = await r.json();
+    $("thinking").removeAttribute("id");
+    await load();
+  } catch (err) { $("thinking").textContent = "Uncle dozed off. Try again."; $("thinking").removeAttribute("id"); }
+  btn.disabled = false;
+};
+
+async function load() {
+  try { render(await (await fetch("/api/state")).json()); } catch (e) { console.error(e); }
+}
+load(); setInterval(load, 60000);
+</script>
+</body>
+</html>
